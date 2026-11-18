@@ -1,0 +1,20 @@
+// Índice de áreas (extraído do freelaser.com.br). grupo = filtro, foto = public/fotos/
+export const areas = [
+  ['Rosto', 'Rosto', 'Feminina e masculina', 'rosto', 't15'],
+  ['Faixa de barba', 'Rosto', 'Masculina', 'rosto', 't17'],
+  ['Axilas', 'Frente', 'Feminina e masculina', 'frente', 't16'],
+  ['Virilha completa', 'Frente', 'Feminina', 'frente', 't18'],
+  ['Virilha biquíni', 'Frente', 'Feminina', 'frente', 't13'],
+  ['Virilha íntima', 'Frente', 'Feminina', 'frente', 't02'],
+  ['Abdômen', 'Frente', 'Feminina e masculina', 'frente', 't04'],
+  ['Linha alba', 'Frente', 'Feminina e masculina', 'frente', 't21'],
+  ['Seios e aréolas', 'Frente', 'Feminina', 'frente', 't12'],
+  ['Braço completo', 'Membros', 'Feminina e masculina', 'membros', 't19'],
+  ['Antebraço', 'Membros', 'Feminina e masculina', 'membros', 't11'],
+  ['Mãos e dedos', 'Membros', 'Feminina e masculina', 'membros', 't05'],
+  ['Pernas inteiras', 'Membros', 'Feminina', 'membros', 't13'],
+  ['Coxa completa', 'Membros', 'Feminina', 'membros', 't18'],
+  ['Meia-perna', 'Membros', 'Feminina e masculina', 'membros', 't20'],
+  ['Pés e dedos', 'Membros', 'Feminina e masculina', 'membros', 't01'],
+  ['Costas', 'Costas', 'Masculina', 'costas', 't14'],
+].map(([area, regiao, publico, grupo, foto]) => ({ area, regiao, publico, grupo, foto }));

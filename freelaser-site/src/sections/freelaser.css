@@ -1,0 +1,24 @@
+.mf { position: relative; display: grid; grid-template-columns: 1fr 27%; padding: 22vh var(--m) 18vh; }
+.mf__col { padding-right: clamp(24px, 4vw, 72px); }
+.mf__margem { position: relative; border-left: 1px solid var(--ink); }
+.mf__texto { margin-top: 28px; font-size: clamp(40px, 5.5vw, 92px); line-height: 1.08; letter-spacing: -0.035em; }
+.mf__p { display: inline-block; }
+.mf__ancora { display: inline-block; width: 0; height: 0; }
+.mf__foto { display: inline-block; width: 2.5em; height: .82em; border-radius: .12em; overflow: hidden; vertical-align: -0.06em; }
+.mf__foto img { width: 100%; height: 100%; object-fit: cover; }
+.mf__tons { display: flex; align-items: center; gap: 8px; margin-top: 56px; }
+.mf__tons span { width: 24px; height: 24px; border-radius: 50%; }
+.mf__tons small { margin-left: 12px; }
+.mf__obs { margin-top: 18px; max-width: 40em; }
+.mf__nota { position: absolute; left: 28px; display: flex; align-items: center; gap: 10px; font-size: clamp(13px, 1.1vw, 19px); transform: translateY(-50%); }
+.mf__ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--laranja); flex: none; margin-left: -31.5px; }
+.mf__fios { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mf__fios path { fill: none; stroke: var(--ink); stroke-width: 1; }
+@media (max-width: 720px) {
+  .mf { grid-template-columns: 1fr; padding: 16vh var(--m) 12vh; }
+  .mf__col { padding-right: 0; }
+  .mf__margem { border-left: 0; border-top: 1px solid var(--ink); margin-top: 40px; padding-top: 18px; display: grid; gap: 10px; }
+  .mf__nota { position: static; transform: none; }
+  .mf__ponto { margin-left: 0; }
+  .mf__fios { display: none; }
+}

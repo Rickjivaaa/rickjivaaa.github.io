@@ -1,0 +1,27 @@
+.ix { position: relative; padding: 16vh var(--m) 14vh; }
+.ix__topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+.ix__titulo { font-size: clamp(44px, 5.4vw, 92px); font-weight: 500; letter-spacing: var(--track-grande); line-height: .95; }
+.ix__filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+.ix__lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fio); }
+.ix__linha { border-bottom: 1px solid var(--fio); }
+.ix__linha[hidden] { display: none; }
+.ix__a { position: relative; display: grid; grid-template-columns: 9% 37% 1fr 15%; align-items: baseline; padding: 14px 0; outline-offset: -2px; }
+.ix__faixa { position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--m)); right: calc(-1 * var(--m)); background: var(--roxo); transform: scaleY(0); transition: transform .35s cubic-bezier(.2,.7,.2,1); z-index: 0; }
+.ix__c { position: relative; z-index: 1; font-size: 13px; transition: color .2s; }
+.ix__nome { font-size: clamp(26px, 2.9vw, 46px); letter-spacing: -0.03em; }
+.ix__reg { text-align: right; }
+.ix__mini { display: none; }
+.ix__a:hover .ix__faixa, .ix__a:focus-visible .ix__faixa { transform: scaleY(1); }
+.ix__a:hover .ix__c, .ix__a:focus-visible .ix__c { color: #fff; }
+.ix__conta { text-align: right; margin-top: 18px; }
+.ix__flutua { position: fixed; left: 0; top: 0; width: 19vw; aspect-ratio: 4 / 5; pointer-events: none; z-index: 40; transform: scale(0); opacity: 0; }
+.ix__flutua img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; box-shadow: 0 24px 60px -20px rgba(29, 22, 32, .45); }
+@media (max-width: 720px), (hover: none) {
+  .ix__flutua { display: none; }
+}
+@media (max-width: 720px) {
+  .ix__a { grid-template-columns: 44px 1fr 64px; grid-template-areas: 'n nome mini' 'n pub mini'; align-items: center; column-gap: 12px; }
+  .ix__n { grid-area: n; align-self: start; padding-top: 8px; } .ix__nome { grid-area: nome; } .ix__pub { grid-area: pub; color: var(--ink-2); }
+  .ix__reg { display: none; }
+  .ix__mini { display: block; grid-area: mini; width: 64px; height: 64px; object-fit: cover; border-radius: 3px; position: relative; z-index: 1; }
+}

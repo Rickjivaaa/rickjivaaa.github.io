@@ -1,0 +1,25 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--font); font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+h1, h2, h3, p { margin: 0; font-weight: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rotulo { font-size: var(--small); color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--roxo); outline-offset: 3px; }
+
+.pilula { display: inline-flex; align-items: center; height: var(--nav-h); padding: 0 14px; border-radius: 999px; background: var(--pill); font-size: 13px; transition: background .2s, color .2s; white-space: nowrap; }
+.pilula:hover { background: var(--ink); color: var(--bg); }
+.pilula--preta { background: var(--ink); color: var(--bg); }
+.pilula--preta:hover { background: var(--roxo); }
+.pilula--grande { height: 52px; padding: 0 26px; font-size: 16px; }
+
+/* nav */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--m) 28px; transition: transform .45s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.nav > * { pointer-events: auto; }
+.nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(var(--bg-rgb), .94) 40%, rgba(var(--bg-rgb), 0)); opacity: 0; transition: opacity .3s; }
+.nav.is-veu::before { opacity: 1; }
+.nav.is-oculta { transform: translateY(-110%); }
+.nav__logo img { width: 104px; height: auto; }
+.nav__links { display: flex; gap: 6px; }

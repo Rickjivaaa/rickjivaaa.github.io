@@ -1,0 +1,17 @@
+:root {
+  --bg: #f3f0ee;
+  --bg-rgb: 243, 240, 238;
+  --ink: #1d1620;
+  --ink-2: #645c66;
+  --fio: #ddd5da;
+  --pill: #ffffff;
+  --roxo: #97309f;     /* roxo da marca (logo) */
+  --laranja: #f7790e;  /* laranja da marca (logo) */
+  --font: 'Geist', system-ui, -apple-system, sans-serif;
+  --m: clamp(16px, 2.2vw, 36px);  /* margem lateral */
+  --small: 13px;
+  --track-grande: -0.045em;
+  --nav-h: 32px;
+  --logo-ratio: 0.277; /* altura / largura do logo */
+}
+@media (max-width: 720px) { :root { --nav-h: 30px; } }
