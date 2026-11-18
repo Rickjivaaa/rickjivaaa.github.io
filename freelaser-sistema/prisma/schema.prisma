@@ -1,0 +1,592 @@
+// Modelo de dados — Freelaser Clinic
+// Valores monetários sempre em centavos (Int).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  BOTH
+}
+
+enum AreaGroup {
+  ROSTO
+  TRONCO
+  BRACOS
+  PERNAS
+  INTIMAS
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  DONE
+  CANCELED
+  NO_SHOW
+}
+
+enum ProductType {
+  PHYSICAL
+  PACKAGE
+  GIFT_CARD
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELED
+  REFUNDED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_SHIPPING
+  GIFT
+  FREE_SESSION
+}
+
+enum PrizeType {
+  PERCENT
+  FIXED
+  GIFT
+  FREE_SESSION
+  NOTHING
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(CUSTOMER)
+  phone           String?
+  cpfHash         String?   @unique // HMAC do CPF: permite unicidade sem guardar texto puro
+  cpfEnc          String? // CPF criptografado (AES-256-GCM) para exibir mascarado
+  birthDate       DateTime?
+  gender          Gender?
+  marketingOptIn  Boolean   @default(false)
+  termsAcceptedAt DateTime?
+  popupSeenAt     DateTime?
+  referralCode    String?   @unique // código de indicação (Jornada)
+  referredById    String? // quem indicou esta conta
+  totpSecretEnc   String? // 2FA (admins): segredo TOTP criptografado
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions     Session[]
+  resetTokens  PasswordResetToken[]
+  addresses    Address[]
+  cartItems    CartItem[]
+  orders       Order[]
+  appointments Appointment[]
+  credits      SessionCredit[]
+  coupons      Coupon[]
+  gamePlay     GamePlay?
+  likes        PostLike[]
+  comments     Comment[]
+  reports      CommentReport[]
+  wallet       WalletEntry[]
+}
+
+model Session {
+  id        String   @id // hash SHA-256 do token do cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id // hash do token
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String  @default("Casa")
+  recipient  String
+  cep        String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String
+  isDefault  Boolean @default(false)
+}
+
+// Configurações do site editáveis no admin (cores, contatos, pop-up, SEO...)
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// Seções da home editáveis/reordenáveis pelo admin
+model HomeSection {
+  id      String  @id @default(cuid())
+  key     String  @unique // hero, avaliacao, servicos, somos, mapa, unidades, blog, faq, contato
+  label   String
+  order   Int
+  visible Boolean @default(true)
+  data    Json
+}
+
+model Faq {
+  id       String  @id @default(cuid())
+  question String
+  answer   String
+  order    Int     @default(0)
+  active   Boolean @default(true)
+}
+
+model Testimonial {
+  id     String  @id @default(cuid())
+  name   String
+  text   String
+  photo  String?
+  order  Int     @default(0)
+  active Boolean @default(true)
+}
+
+model Unit {
+  id              String  @id @default(cuid())
+  slug            String  @unique
+  name            String
+  address         String
+  city            String
+  state           String  @default("BA")
+  cep             String?
+  phone           String?
+  whatsapp        String?
+  mapUrl          String?
+  lat             Float?
+  lng             Float?
+  image           String?
+  photos          Json    @default("[]")
+  active          Boolean @default(true)
+  order           Int     @default(0)
+  capacity        Int     @default(1) // salas/equipamentos simultâneos
+  slotMinutes     Int     @default(30) // grade de horários
+  bufferMinutes   Int     @default(0) // intervalo entre atendimentos
+  minAdvanceHours Int     @default(2)
+  maxAdvanceDays  Int     @default(60)
+
+  hours        UnitHours[]
+  blocks       UnitBlock[]
+  appointments Appointment[]
+  orders       Order[]
+}
+
+model UnitHours {
+  id      String  @id @default(cuid())
+  unitId  String
+  unit    Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  weekday Int // 0 = domingo
+  open    String // "09:00"
+  close   String // "22:00"
+  closed  Boolean @default(false)
+
+  @@unique([unitId, weekday])
+}
+
+// Feriados e bloqueios de agenda (unitId nulo = todas as unidades)
+model UnitBlock {
+  id       String   @id @default(cuid())
+  unitId   String?
+  unit     Unit?    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String
+}
+
+model Service {
+  id               String  @id @default(cuid())
+  slug             String  @unique
+  name             String
+  summary          String
+  description      String
+  image            String?
+  durationMin      Int     @default(30)
+  isFreeEvaluation Boolean @default(false)
+  usesBodyAreas    Boolean @default(false)
+  gender           Gender  @default(BOTH)
+  active           Boolean @default(true)
+  order            Int     @default(0)
+
+  appointments Appointment[]
+}
+
+model BodyArea {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  group       AreaGroup
+  description String
+  gender      Gender    @default(BOTH)
+  svgRegions  String[] // ids das regiões no desenho (front-* / back-*)
+  avgSessions String? // [PREENCHER]
+  priceCents  Int? // [PREENCHER]
+  durationMin Int       @default(20)
+  active      Boolean   @default(true)
+  order       Int       @default(0)
+  productId   String? // pacote na loja
+
+  appointments AppointmentArea[]
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  source    String
+  createdAt DateTime @default(now())
+
+  appointments Appointment[]
+}
+
+model Appointment {
+  id             String            @id @default(cuid())
+  userId         String?
+  user           User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  leadId         String?
+  lead           Lead?             @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  unitId         String
+  unit           Unit              @relation(fields: [unitId], references: [id])
+  serviceId      String
+  service        Service           @relation(fields: [serviceId], references: [id])
+  gender         Gender
+  startsAt       DateTime
+  endsAt         DateTime
+  status         AppointmentStatus @default(PENDING)
+  notes          String?
+  creditId       String?
+  reminderSentAt DateTime?
+  createdAt      DateTime          @default(now())
+
+  areas AppointmentArea[]
+
+  @@index([unitId, startsAt])
+}
+
+model AppointmentArea {
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  areaId        String
+  area          BodyArea    @relation(fields: [areaId], references: [id])
+
+  @@id([appointmentId, areaId])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  order    Int       @default(0)
+  products Product[]
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  name           String
+  type           ProductType @default(PHYSICAL)
+  description    String
+  priceCents     Int
+  salePriceCents Int?
+  stock          Int         @default(0) // usado quando não há variações
+  images         String[]
+  categoryId     String?
+  category       Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sessions       Int? // pacotes: quantidade de sessões geradas como crédito
+  bodyAreaSlug   String? // pacotes de depilação: área do corpo vinculada
+  serviceSlug    String? // pacotes de estética: serviço vinculado (vazio = depilação)
+  weightGrams    Int         @default(300)
+  active         Boolean     @default(true)
+  featured       Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+
+  variants   ProductVariant[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+model ProductVariant {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  priceCents Int?
+  stock      Int     @default(0)
+  sku        String?
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+model CartItem {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantKey String         @default("")
+  qty       Int
+
+  @@unique([userId, productId, variantKey])
+}
+
+model Coupon {
+  id            String     @id @default(cuid())
+  code          String     @unique
+  type          CouponType
+  value         Int        @default(0) // % ou centavos
+  description   String
+  minOrderCents Int        @default(0)
+  startsAt      DateTime?
+  expiresAt     DateTime?
+  maxUses       Int?
+  usedCount     Int        @default(0)
+  active        Boolean    @default(true)
+  userId        String? // dono do cupom (prêmio do mini game ou vale-presente comprado)
+  transferable  Boolean    @default(false) // vale-presente: qualquer pessoa pode usar
+  user          User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rules         String?
+  createdAt     DateTime   @default(now())
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  number         Int         @unique @default(autoincrement())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id])
+  status         OrderStatus @default(AWAITING_PAYMENT)
+  subtotalCents  Int
+  discountCents  Int         @default(0)
+  shippingCents  Int         @default(0)
+  totalCents     Int
+  couponCode     String?
+  shippingMethod String // "pickup" | "fixed" | "melhorenvio:<id>"
+  shippingLabel  String
+  pickupUnitId   String?
+  pickupUnit     Unit?       @relation(fields: [pickupUnitId], references: [id])
+  address        Json?
+  paymentProvider String     @default("mercadopago")
+  paymentRef     String? // preference/payment id
+  paymentMethod  String?
+  paidAt         DateTime?
+  stockApplied   Boolean     @default(false)
+  channel        String      @default("site") // "site" | "app"
+  cashbackUsedCents Int      @default(0) // Free Cash usado (só no app)
+  trackingCode   String?
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product         @relation(fields: [productId], references: [id])
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  name        String
+  type        ProductType
+  unitCents   Int
+  qty         Int
+}
+
+// Idempotência dos webhooks de pagamento
+model PaymentEvent {
+  id          String   @id // provider:eventId
+  payload     Json
+  processedAt DateTime @default(now())
+}
+
+model SessionCredit {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String
+  bodyAreaSlug String?
+  serviceSlug  String? // vazio = depilação (serviço escolhido pelo gênero)
+  total       Int
+  used        Int       @default(0)
+  orderId     String?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+enum WalletKind {
+  CASHBACK // Free Cash, em centavos: ganho e usado só em compras pelo app
+  POINTS // pontos da Jornada
+}
+
+// Extrato do Free Cash e dos pontos. Saldo = soma dos lançamentos válidos.
+// "ref" impede lançamento repetido para o mesmo motivo (ex.: "earn:<pedido>").
+model WalletEntry {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      WalletKind
+  amount    Int // positivo = ganho, negativo = uso/estorno
+  reason    String
+  ref       String     @unique
+  orderId   String?
+  expiresAt DateTime?
+  createdAt DateTime   @default(now())
+
+  @@index([userId, kind])
+}
+
+model Post {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  title     String
+  caption   String
+  media     Json       @default("[]") // [{type:"image"|"video", url}]
+  tags      String[]
+  pinned    Boolean    @default(false)
+  status    PostStatus @default(DRAFT)
+  publishAt DateTime   @default(now())
+  createdAt DateTime   @default(now())
+
+  likes    PostLike[]
+  comments Comment[]
+}
+
+model PostLike {
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+}
+
+model Comment {
+  id        String        @id @default(cuid())
+  postId    String
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  status    CommentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  reports CommentReport[]
+}
+
+model CommentReport {
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([commentId, userId])
+}
+
+model Prize {
+  id            String    @id @default(cuid())
+  name          String
+  type          PrizeType
+  value         Int       @default(0)
+  codePrefix    String    @default("FREE")
+  description   String
+  validityDays  Int       @default(30)
+  minOrderCents Int       @default(0)
+  rules         String?
+  quantity      Int? // null = ilimitado
+  awarded       Int       @default(0)
+  weight        Int       @default(1)
+  active        Boolean   @default(true)
+  order         Int       @default(0)
+
+  plays GamePlay[]
+}
+
+// Uma jogada por CPF e por conta, para sempre (UNIQUE nos dois)
+model GamePlay {
+  id         String   @id @default(cuid())
+  userId     String?  @unique
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  cpfHash    String   @unique
+  prizeId    String?
+  prize      Prize?   @relation(fields: [prizeId], references: [id], onDelete: SetNull)
+  couponCode String?
+  createdAt  DateTime @default(now())
+}
+
+model EmailOutbox {
+  id        String    @id @default(cuid())
+  to        String
+  subject   String
+  html      String
+  ics       String?
+  status    String    @default("pending") // pending | sent | logged | error
+  error     String?
+  sendAfter DateTime  @default(now())
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}

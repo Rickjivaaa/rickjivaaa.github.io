@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.pgdata
+public/uploads
+test-results
+playwright-report
+*.tsbuildinfo
+next-env.d.ts
