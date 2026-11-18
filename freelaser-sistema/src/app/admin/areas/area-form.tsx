@@ -1,10 +1,10 @@
 import { centsToInput } from "@/lib/admin";
 import { GROUP_LABEL } from "@/lib/format";
 import { saveArea } from "../actions/catalog";
-import { AdminForm, Field, PageTitle, Toggle } from "@/components/admin/ui";
+import { AdminForm, Field, ImageInput, PageTitle, Toggle } from "@/components/admin/ui";
 import { RegionPicker } from "@/components/admin/region-picker";
 
-type Area = { id: string; name: string; description: string; gender: string; group: string; svgRegions: string[]; avgSessions: string | null; priceCents: number | null; durationMin: number; active: boolean; productId: string | null };
+type Area = { id: string; name: string; description: string; gender: string; group: string; svgRegions: string[]; avgSessions: string | null; priceCents: number | null; durationMin: number; active: boolean; productId: string | null; image?: string | null };
 
 export function AreaForm({ area, products }: { area: Area | null; products: { id: string; name: string }[] }) {
   return (
@@ -36,6 +36,7 @@ export function AreaForm({ area, products }: { area: Area | null; products: { id
                 {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </Field>
+            <div className="sm:col-span-2"><ImageInput name="image" label="Foto (aparece no índice de áreas da página inicial)" defaultValue={area?.image ?? ""} /></div>
             <div className="sm:col-span-2"><Toggle name="active" defaultChecked={area?.active ?? true} label="Mostrar no site" /></div>
           </section>
           <section className="card p-6">

@@ -1,6 +1,5 @@
 // Túnel de fotos em Three.js. Desenha só quando algo muda (scroll, cursor, textura).
 import * as THREE from "three";
-import pecas from "./pecas.json";
 
 export const Z_DESTAQUES = [-14, -33, -52, -71];
 const N = 78;
@@ -42,7 +41,7 @@ const bias = (d: number) => (d < 6 ? (6 - d) * 0.45 : d > 22 ? Math.min(3, (d - 
 
 export type Cena = ReturnType<typeof criarCena>;
 
-export function criarCena(canvas: HTMLCanvasElement, opts: { reduzido: boolean; fundo: string; destaques: string[] }) {
+export function criarCena(canvas: HTMLCanvasElement, opts: { reduzido: boolean; fundo: string; destaques: string[]; paredes: string[] }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const bg = new THREE.Color(opts.fundo);
@@ -68,8 +67,9 @@ export function criarCena(canvas: HTMLCanvasElement, opts: { reduzido: boolean; 
     return (cache[url] = t);
   };
   const geo = new THREE.PlaneGeometry(1, 1);
-  const dados = pecas as Record<string, { w: number; h: number }>;
-  const nomes = Object.keys(dados);
+  const fotos = opts.paredes.length ? opts.paredes : Array.from({ length: 21 }, (_, i) => `/tunel/t${String(i + 1).padStart(2, "0")}.webp`);
+  // cada foto pode ser usada por vários planos: ajusta a largura de todos quando a imagem carrega
+  const porFoto: Record<string, { mesh: THREE.Mesh; h: number }[]> = {};
 
   const r = rng(2018);
   const planos: THREE.Mesh<THREE.PlaneGeometry, Mat>[] = [];
@@ -78,11 +78,16 @@ export function criarCena(canvas: HTMLCanvasElement, opts: { reduzido: boolean; 
     if (i < 10) while (Math.cos(ang) < -0.15 && Math.sin(ang) < -0.15) ang += 1.1; // longe do logo
     const raio = 3.5 + r() * 2.1;
     const z = lerp(3.5, -96, i / (N - 1)) + (r() - 0.5) * 0.8;
-    const nome = nomes[(i * 7) % nomes.length];
-    const p = dados[nome];
+    const url = fotos[(i * 7) % fotos.length];
     const h = 1.05 + r() * 1.15;
-    const mesh = new THREE.Mesh(geo, material(tex(`/tunel/${nome}.webp`)));
-    mesh.scale.set(h * (p.w / p.h), h, 1);
+    const t = tex(url, (t) => {
+      const img = t.image as { width: number; height: number };
+      for (const o of porFoto[url]) o.mesh.scale.set(o.h * (img.width / img.height), o.h, 1);
+    });
+    const mesh = new THREE.Mesh(geo, material(t));
+    (porFoto[url] ??= []).push({ mesh, h });
+    const img = t.image as { width?: number; height?: number } | undefined;
+    mesh.scale.set(h * (img?.width && img.height ? img.width / img.height : 1.4), h, 1);
     mesh.rotation.x = Math.sin(ang) * 0.28;
     mesh.rotation.y = -Math.cos(ang) * 0.32;
     mesh.userData = { ang, raio, z } satisfies Wall;

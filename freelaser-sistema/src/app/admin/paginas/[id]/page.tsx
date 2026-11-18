@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { saveSection } from "../../actions/content";
-import { AdminForm, Field, ImageInput, ItemsInput, PageTitle, StringListInput } from "@/components/admin/ui";
+import { AdminForm, Field, ImageInput, ItemsInput, MediaListInput, PageTitle, StringListInput } from "@/components/admin/ui";
 
 const LABELS: Record<string, string> = {
   kicker: "Selo acima do título",
@@ -22,12 +22,14 @@ const LABELS: Record<string, string> = {
   image2: "Imagem 2",
   image3: "Imagem 3",
   rodape: "Nota de rodapé",
+  gallery: "Fotos das paredes do túnel",
+  caseCta: "Texto do botão de cada destaque",
 };
 const HELP: Record<string, string> = {
-  hero: "Os 4 destaques do túnel são os 4 primeiros serviços (menos a avaliação grátis), com nome, resumo e imagem cadastrados em Serviços. Título e subtítulo são as duas linhas da frase do centro; o selo vira o rótulo \"Role para entrar\".",
+  hero: "Os 4 destaques do túnel são os 4 primeiros serviços (menos a avaliação grátis), com nome, resumo e imagem cadastrados em Serviços. Título e subtítulo são as duas linhas da frase do centro; o selo vira o rótulo \"Role para entrar\". As fotos das paredes ficam no campo de galeria abaixo; as fotos dos destaques, em Serviços.",
   manifesto: "No texto, {1:palavra} e {2:palavra} viram as imagens 1 e 2 dentro da linha. Uma palavra entre [colchetes] liga uma nota da margem àquela linha, na ordem dos itens (só o título do item aparece).",
   metodo: "Os 4 itens são as etapas (título e frase). As imagens 1, 2 e 3 vão nos quadros 1, 3 e 4; o quadro 2 é o \"f\" da marca desenhado em código.",
-  indice: "A lista vem das áreas do corpo cadastradas no painel (Áreas). Aqui você muda o título e o link de cada linha.",
+  indice: "A lista vem das áreas do corpo cadastradas no painel (Áreas). A foto de cada linha é a da área (Admin › Áreas). Aqui você muda o título, a frase do rodapé e o link de cada linha.",
 };
 
 export default async function SectionEdit({ params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +45,13 @@ export default async function SectionEdit({ params }: { params: Promise<{ id: st
       <AdminForm action={saveSection.bind(null, s.id)}>
         <section className="card grid gap-5 p-6">
           {Object.entries(data).map(([k, v]) => {
-            const label = LABELS[k] ?? k;
+            const label = (s.key === "hero" && k === "kicker" ? "Rótulo à esquerda (abertura)" : s.key === "hero" && k === "title" ? "Frase do centro, 1ª linha" : s.key === "hero" && k === "subtitle" ? "Frase do centro, 2ª linha" : undefined) ?? LABELS[k] ?? k;
+            if (k === "gallery")
+              return (
+                <Field key={k} label={label} help="Envie, remova ou reordene. Funcionam melhor entre 15 e 30 fotos, de preferência sem texto escrito por cima.">
+                  <MediaListInput name={`d_${k}`} defaultValue={Array.isArray(v) ? (v as { type: string; url: string }[]) : []} />
+                </Field>
+              );
             if (k.toLowerCase().includes("image")) return <ImageInput key={k} name={`d_${k}`} label={label} defaultValue={String(v ?? "")} />;
             if (Array.isArray(v)) {
               return (

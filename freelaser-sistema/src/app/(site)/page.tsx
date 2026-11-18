@@ -57,6 +57,8 @@ export default async function Home() {
         return (
           <TunnelHero
             key={key}
+            paredes={(Array.isArray(d.gallery) ? (d.gallery as { url: string }[]) : []).map((g) => g.url).filter(Boolean)}
+            ctaCaso={str(d, "caseCta") || "Conhecer →"}
             linha1={str(d, "title")}
             linha2={str(d, "subtitle")}
             logo={s.brand.logo}
@@ -96,9 +98,9 @@ export default async function Home() {
           publico: GENERO[a.gender] ?? "",
           grupo: a.group,
           grupoNome: GRUPOS.find(([g]) => g === a.group)?.[1] ?? "",
-          foto: `/tunel/${FOTO_AREA[a.slug] ?? FOTO_GRUPO[a.group] ?? "t01"}.webp`,
+          foto: a.image || `/tunel/${FOTO_AREA[a.slug] ?? FOTO_GRUPO[a.group] ?? "t01"}.webp`,
         }));
-        return <IndiceAreas key={key} title={str(d, "title")} areas={linhas} filtros={GRUPOS.filter(([g]) => areas.some((a) => a.group === g))} ctaHref={str(d, "ctaHref") || "/agendar"} />;
+        return <IndiceAreas key={key} title={str(d, "title")} areas={linhas} filtros={GRUPOS.filter(([g]) => areas.some((a) => a.group === g))} ctaHref={str(d, "ctaHref") || "/agendar"} rodape={str(d, "subtitle") || "avaliação grátis em qualquer unidade"} />;
       }
 
       case "tecnologias": {

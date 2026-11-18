@@ -260,6 +260,7 @@ model BodyArea {
   description String
   gender      Gender    @default(BOTH)
   svgRegions  String[] // ids das regiões no desenho (front-* / back-*)
+  image       String? // foto da área no índice da home
   avgSessions String? // [PREENCHER]
   priceCents  Int? // [PREENCHER]
   durationMin Int       @default(20)

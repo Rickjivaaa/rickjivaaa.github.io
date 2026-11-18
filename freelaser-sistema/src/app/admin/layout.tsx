@@ -5,18 +5,20 @@ import { needs2fa, requireAdmin } from "@/lib/auth";
 import SegurancaAdmin from "./seguranca/page";
 import { logoutAction } from "@/app/actions/auth";
 import { AdminNav } from "./nav";
+import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: { default: "Painel", template: "%s · Painel Freelaser" }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
+  const { brand } = await getSettings();
   return (
     <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[260px_1fr]">
       <AdminNav />
       <div className="min-w-0">
         <header className="flex items-center justify-between gap-4 border-b border-line bg-white px-6 py-3 pl-16 lg:pl-6">
           <Link href="/admin" className="flex items-center gap-3">
-            <Image src="/brand/logo.png" alt="Freelaser" width={110} height={30} className="h-7 w-auto" />
+            <Image src={brand.logo} alt="Freelaser" width={110} height={30} className="h-7 w-auto" />
             <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">Painel</span>
           </Link>
           <div className="flex items-center gap-4 text-sm">

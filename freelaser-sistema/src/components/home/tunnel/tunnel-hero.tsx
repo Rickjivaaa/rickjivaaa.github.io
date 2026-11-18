@@ -11,6 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 export type Caso = { nome: string; linha: string; resumo: string; imagem: string; href: string };
 type Props = {
+  paredes: string[];
+  ctaCaso: string;
   linha1: string;
   linha2: string;
   logo: string;
@@ -23,7 +25,7 @@ type Props = {
 };
 
 /** Abertura: túnel 3D de fotos. O scroll leva a câmera para dentro; cada destaque sai da parede e vira a abertura do serviço. */
-export function TunnelHero({ linha1, linha2, logo, rotuloEsq, rotuloDir, casos, fimTitulo, ctaLabel, ctaHref }: Props) {
+export function TunnelHero({ paredes, ctaCaso, linha1, linha2, logo, rotuloEsq, rotuloDir, casos, fimTitulo, ctaLabel, ctaHref }: Props) {
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lista = casos.slice(0, 4);
@@ -32,7 +34,7 @@ export function TunnelHero({ linha1, linha2, logo, rotuloEsq, rotuloDir, casos, 
     const sec = secRef.current!;
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fundo = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#fbfbfd";
-    const cena = criarCena(canvasRef.current!, { reduzido, fundo, destaques: lista.map((c) => c.imagem) });
+    const cena = criarCena(canvasRef.current!, { reduzido, fundo, destaques: lista.map((c) => c.imagem), paredes });
     const { estado } = cena;
     gsap.ticker.add(cena.quadro);
 
@@ -91,6 +93,8 @@ export function TunnelHero({ linha1, linha2, logo, rotuloEsq, rotuloDir, casos, 
   }, []);
 
   return (
+    // a div de fora é do React; o GSAP envolve só a seção de dentro ao prender (evita erro ao trocar de página)
+    <div className="tn-wrap">
     <section ref={secRef} className="tn" aria-label="Freelaser Clinic">
       <canvas ref={canvasRef} className="tn-canvas" aria-hidden="true" />
       <div className="tn-intro">
@@ -118,7 +122,7 @@ export function TunnelHero({ linha1, linha2, logo, rotuloEsq, rotuloDir, casos, 
               <p className="tn-resumo tn-item">{c.resumo}</p>
             </div>
             <Link href={c.href} className="tn-pilula tn-item" tabIndex={-1}>
-              Conhecer →
+              {ctaCaso}
             </Link>
           </div>
         </article>
@@ -133,5 +137,6 @@ export function TunnelHero({ linha1, linha2, logo, rotuloEsq, rotuloDir, casos, 
         <span />
       </div>
     </section>
+    </div>
   );
 }

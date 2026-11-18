@@ -196,7 +196,7 @@ export function MetodoTira({ title, etapas, imagens }: { title: string; etapas: 
 /* Índice de áreas: tabela tipográfica + foto que segue o cursor        */
 /* ------------------------------------------------------------------ */
 export type AreaLinha = { slug: string; nome: string; publico: string; grupo: string; grupoNome: string; foto: string };
-export function IndiceAreas({ title, areas, filtros, ctaHref }: { title: string; areas: AreaLinha[]; filtros: [string, string][]; ctaHref: string }) {
+export function IndiceAreas({ title, areas, filtros, ctaHref, rodape }: { title: string; areas: AreaLinha[]; filtros: [string, string][]; ctaHref: string; rodape: string }) {
   const ref = useRef<HTMLElement>(null);
   const [filtro, setFiltro] = useState("todos");
   const visiveis = areas.filter((a) => filtro === "todos" || a.grupo === filtro);
@@ -256,7 +256,7 @@ export function IndiceAreas({ title, areas, filtros, ctaHref }: { title: string;
           </li>
         ))}
       </ul>
-      <p className="ix-conta" aria-live="polite">{visiveis.length} de {areas.length} áreas · avaliação grátis em qualquer unidade</p>
+      <p className="ix-conta" aria-live="polite">{visiveis.length} de {areas.length} áreas · {rodape}</p>
       <div className="ix-flutua" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt="" />

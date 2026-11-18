@@ -26,6 +26,7 @@ export async function saveArea(id: string | null, _: FormState, form: FormData) 
       durationMin: Math.max(5, f.int("durationMin", 20)),
       active: f.bool("active"),
       productId: f.opt("productId"),
+      image: f.opt("image"),
     };
     const r = id ? await db.bodyArea.update({ where: { id }, data }) : await db.bodyArea.create({ data: { ...data, slug: slugify(data.name), order: await db.bodyArea.count() } });
     return { id: r.id, data };
