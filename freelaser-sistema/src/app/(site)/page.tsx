@@ -1,14 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Sparkles, Users, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Users, Wallet, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { getHomeSections, getUnits } from "@/lib/queries";
 import { waLink } from "@/lib/format";
 import { FaqList, PostCard, SectionTitle, UnitCard } from "@/components/shared";
-import { CountUp, HeroBlobs, MapTeaser, ScrollRow, ScrubText, SplitTitle } from "@/components/home/motion";
+import { CountUp, MapTeaser, ScrollRow, ScrubText } from "@/components/home/motion";
 import { WhatsAppIcon } from "@/components/social-icons";
 import { LocalBusinessJsonLd } from "@/components/structured-data";
+import { TunnelHero } from "@/components/home/tunnel/tunnel-hero";
+import { IndiceAreas, ManifestoMargem, MetodoTira, type AreaLinha } from "@/components/home/editorial";
+
+const GENERO: Record<string, string> = { BOTH: "Feminina e masculina", FEMALE: "Feminina", MALE: "Masculina" };
+const GRUPOS: [string, string][] = [["ROSTO", "Rosto"], ["TRONCO", "Tronco"], ["BRACOS", "Braços"], ["PERNAS", "Pernas"], ["INTIMAS", "Íntimas"]];
+// foto do índice: por área quando houver, senão pela região do corpo
+const FOTO_AREA: Record<string, string> = { axilas: "t16", rosto: "t15", "virilha-biquini": "t13", "virilha-completa": "t18", "virilha-intima": "t02", abdomen: "t04", "linha-alba": "t21", "braco-completo": "t19", "pernas-inteiras": "t13", "coxa-completa": "t18", costas: "t14", frente: "t04" };
+const FOTO_GRUPO: Record<string, string> = { ROSTO: "t15", TRONCO: "t04", BRACOS: "t11", PERNAS: "t20", INTIMAS: "t18" };
+const items = (d: D) => (Array.isArray(d.items) ? (d.items as { title: string; text: string }[]) : []);
 
 export const revalidate = 60;
 
@@ -34,52 +43,38 @@ export default async function Home() {
 
   const render = (key: string, d: D) => {
     switch (key) {
-      case "hero":
+      case "hero": {
+        const casos = services
+          .filter((sv) => !sv.isFreeEvaluation)
+          .slice(0, 4)
+          .map((sv, i) => ({
+            nome: sv.name,
+            linha: `${GENERO[sv.gender] ?? "Para todos"} · Todos os tipos de pele`,
+            resumo: sv.summary,
+            imagem: sv.image || `/tunel/${["feminina", "masculina", "facial", "unidades"][i]}.webp`,
+            href: `/servicos#${sv.slug}`,
+          }));
         return (
-          <section key={key} className="relative flex min-h-[100svh] items-center overflow-hidden px-4 pt-28 pb-16 sm:px-6">
-            <HeroBlobs />
-            <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
-              <div>
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow-sm">
-                  <Sparkles className="size-4 text-accent" /> {str(d, "kicker")}
-                </p>
-                <SplitTitle text={str(d, "title")} className="text-[clamp(4rem,13vw,10rem)] text-brand" />
-                <p className="mt-6 max-w-xl text-xl font-medium sm:text-2xl" data-reveal data-reveal-delay={300}>
-                  {str(d, "subtitle")}
-                </p>
-                <div className="mt-9 flex flex-wrap gap-3" data-reveal data-reveal-delay={450}>
-                  <Link href={str(d, "ctaHref") || "/agendar"} className="btn btn-accent text-lg">
-                    {str(d, "ctaLabel")} <ArrowRight className="size-5" />
-                  </Link>
-                  <Link href={str(d, "secondaryHref") || "/servicos"} className="btn btn-ghost text-lg text-brand">
-                    {str(d, "secondaryLabel")}
-                  </Link>
-                </div>
-              </div>
-              <div className="relative mx-auto w-full max-w-sm lg:max-w-md" data-parallax="0.12">
-                <div className="absolute -inset-4 rotate-6 rounded-[3rem] bg-accent" aria-hidden="true" />
-                <div className="relative aspect-[400/768] max-h-[70vh] overflow-hidden rounded-[3rem] shadow-2xl">
-                  {str(d, "image") && <Image src={str(d, "image")} alt="Duas mulheres sorrindo — tudo em laser pra você" fill priority sizes="(min-width:1024px) 420px, 90vw" className="object-cover" />}
-                </div>
-              </div>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 overflow-hidden bg-brand py-3 text-white" aria-hidden="true">
-              <div className="marquee font-heading gap-8 text-2xl">
-                {Array.from({ length: 2 }).map((_, k) => (
-                  <span key={k} className="flex gap-8 pr-8">
-                    {["Sem lâmina", "Sem cera", "Sem foliculite", s.company.slogan, "Alexandrite", "Diode", "Nd:YAG", "LED"].map((t, i) => (
-                      <span key={i} className="flex items-center gap-8 whitespace-nowrap">
-                        {t} <span className="text-accent">✦</span>
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
+          <TunnelHero
+            key={key}
+            linha1={str(d, "title")}
+            linha2={str(d, "subtitle")}
+            logo={s.brand.logo}
+            rotuloEsq={str(d, "kicker") || "Role para entrar"}
+            rotuloDir={str(d, "city") || `${units.length} unidades · Salvador`}
+            casos={casos}
+            fimTitulo={str(d, "endTitle") || `${casos.length} jeitos de ser free.`}
+            ctaLabel={str(d, "ctaLabel") || "Agendar avaliação grátis"}
+            ctaHref={str(d, "ctaHref") || "/avaliacao"}
+          />
         );
+      }
 
       case "manifesto":
+        if (items(d).length)
+          return (
+            <ManifestoMargem key={key} kicker={str(d, "kicker") || "A Freelaser"} text={str(d, "text")} fotos={[str(d, "image1"), str(d, "image2")]} notas={items(d)} rodape={str(d, "rodape")} />
+          );
         return (
           <section key={key} className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-28 sm:px-6 md:grid-cols-[1.4fr_1fr] md:py-40">
             <ScrubText text={str(d, "text")} className="font-heading text-[clamp(2.4rem,6vw,5rem)] leading-[1] text-brand uppercase" />
@@ -90,6 +85,21 @@ export default async function Home() {
             )}
           </section>
         );
+
+      case "metodo":
+        return <MetodoTira key={key} title={str(d, "title")} etapas={items(d)} imagens={[str(d, "image1"), str(d, "image2"), str(d, "image3")]} />;
+
+      case "indice": {
+        const linhas: AreaLinha[] = areas.map((a) => ({
+          slug: a.slug,
+          nome: a.name,
+          publico: GENERO[a.gender] ?? "",
+          grupo: a.group,
+          grupoNome: GRUPOS.find(([g]) => g === a.group)?.[1] ?? "",
+          foto: `/tunel/${FOTO_AREA[a.slug] ?? FOTO_GRUPO[a.group] ?? "t01"}.webp`,
+        }));
+        return <IndiceAreas key={key} title={str(d, "title")} areas={linhas} filtros={GRUPOS.filter(([g]) => areas.some((a) => a.group === g))} ctaHref={str(d, "ctaHref") || "/agendar"} />;
+      }
 
       case "tecnologias": {
         const items = Array.isArray(d.items) ? (d.items as string[]) : [];

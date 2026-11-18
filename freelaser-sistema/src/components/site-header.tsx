@@ -17,11 +17,18 @@ const NAV = [
 
 export function SiteHeader({ logo, user, cartCount }: { logo: string; user: { name: string; role: string } | null; cartCount: number }) {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    // some ao descer (depois de meia tela) e volta ao subir: não cobre títulos nem o túnel
+    const on = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - last) > 4) { setHidden(y > last && y > window.innerHeight * 0.5); last = y; }
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -34,7 +41,7 @@ export function SiteHeader({ logo, user, cartCount }: { logo: string; user: { na
   }, [open]);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || open ? "bg-white/80 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl" : ""}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden && !open ? "-translate-y-full" : ""} ${scrolled || open ? "bg-white/80 shadow-[0_1px_0_rgba(0,0,0,.06)] backdrop-blur-xl" : ""}`}>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded-lg focus:bg-white focus:p-3">
         Pular para o conteúdo
       </a>

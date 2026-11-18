@@ -16,6 +16,18 @@ const LABELS: Record<string, string> = {
   secondaryHref: "Link do 2º botão",
   image: "Imagem",
   items: "Itens",
+  city: "Rótulo à direita (abertura)",
+  endTitle: "Frase do fim do túnel",
+  image1: "Imagem 1",
+  image2: "Imagem 2",
+  image3: "Imagem 3",
+  rodape: "Nota de rodapé",
+};
+const HELP: Record<string, string> = {
+  hero: "Os 4 destaques do túnel são os 4 primeiros serviços (menos a avaliação grátis), com nome, resumo e imagem cadastrados em Serviços. Título e subtítulo são as duas linhas da frase do centro; o selo vira o rótulo \"Role para entrar\".",
+  manifesto: "No texto, {1:palavra} e {2:palavra} viram as imagens 1 e 2 dentro da linha. Uma palavra entre [colchetes] liga uma nota da margem àquela linha, na ordem dos itens (só o título do item aparece).",
+  metodo: "Os 4 itens são as etapas (título e frase). As imagens 1, 2 e 3 vão nos quadros 1, 3 e 4; o quadro 2 é o \"f\" da marca desenhado em código.",
+  indice: "A lista vem das áreas do corpo cadastradas no painel (Áreas). Aqui você muda o título e o link de cada linha.",
 };
 
 export default async function SectionEdit({ params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +39,7 @@ export default async function SectionEdit({ params }: { params: Promise<{ id: st
     <>
       <Link href="/admin/paginas" className="mb-4 inline-flex items-center gap-1 text-sm font-bold text-brand"><ArrowLeft className="size-4" /> Voltar</Link>
       <PageTitle title={s.label} help="Edite e salve. Para ver o resultado, abra o site em outra aba." />
+      {HELP[s.key] && <p className="card mb-4 p-4 text-sm text-muted">{HELP[s.key]}</p>}
       <AdminForm action={saveSection.bind(null, s.id)}>
         <section className="card grid gap-5 p-6">
           {Object.entries(data).map(([k, v]) => {

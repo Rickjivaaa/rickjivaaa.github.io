@@ -128,10 +128,12 @@ const FAQ = [
 ];
 
 const HOME_SECTIONS = [
-  { key: "hero", label: "Abertura (hero)", data: { kicker: "Freelaser Clinic®", title: "Escolha ser Free.", subtitle: "Liberdade de verdade: sem lâmina, sem cera, sem foliculite.", ctaLabel: "Agendar avaliação grátis", ctaHref: "/avaliacao", secondaryLabel: "Ver áreas do corpo", secondaryHref: "/servicos#mapa-do-corpo", image: "/img/banner.png" } },
-  { key: "manifesto", label: "Manifesto", data: { title: "Somos especialistas em tratamentos a laser", text: "Somos especialistas em tratamentos a laser, com as tecnologias mais eficazes do mercado para todos os tipos de pele e pelo.", image: "/img/banner-sobre.png" } },
+  { key: "hero", label: "Abertura (túnel de fotos)", data: { title: "Escolha ser free.", subtitle: "Tudo em laser, pra você.", kicker: "Role para entrar", city: "Salvador · 3 unidades desde 2018", endTitle: "Quatro jeitos de ser free.", ctaLabel: "Agendar avaliação grátis", ctaHref: "/avaliacao" } },
+  { key: "manifesto", label: "Manifesto (com notas na margem)", data: { kicker: "A Freelaser", text: "Somos especialistas em laser em [Salvador], desde 2018. [Cuidamos] de {1:pessoas} de todos os tons de pele[:] rosto, {2:axila}, perna, costas, barba.", image1: "/tunel/t05.webp", image2: "/tunel/t16.webp", items: [{ title: "desde 2018", text: "" }, { title: "3 unidades em shoppings", text: "" }, { title: "avaliação sempre grátis", text: "" }], rodape: "Para todos os tipos de pele e pelo. Exceto pelos brancos: o laser precisa da melanina na raiz." } },
+  { key: "metodo", label: "Como funciona (tira de fotos)", data: { title: "Como funciona por aqui", items: [{ title: "Avaliação", text: "Grátis: antes de tudo, conhecemos a sua pele e o seu pelo." }, { title: "Plano", text: "As suas áreas, no seu tempo e no seu bolso." }, { title: "Sessões", text: "Rápidas, com cuidado no pré e no pós." }, { title: "Liberdade", text: "O pelo atingido não volta. A lâmina fica na gaveta." }], image1: "/tunel/metodo-avaliacao.webp", image2: "/tunel/metodo-sessao.webp", image3: "/tunel/metodo-livre.webp" } },
   { key: "tecnologias", label: "Tecnologias", data: { title: "Tecnologia de ponta", items: ["Alexandrite", "Diode", "Nd:YAG", "LED"] } },
   { key: "servicos", label: "Serviços", data: { title: "O que fazemos", subtitle: "Do rosto aos pés, para todos os tipos de pele." } },
+  { key: "indice", label: "Índice de áreas (lista com foto)", data: { title: "Todas as áreas", ctaHref: "/agendar" } },
   { key: "somos", label: "Somos 100% você", data: { title: "Somos 100% você", items: [{ title: "Equipe qualificada", text: "Profissionais treinados para cuidar de você em cada sessão." }, { title: "Tecnologias avançadas", text: "Alexandrite, Diode, Nd:YAG e LED para todos os tipos de pele e pelo." }, { title: "Preços acessíveis", text: "Planos que cabem no seu bolso. [PREENCHER: condições de pagamento]" }] } },
   { key: "mapa", label: "Mapa do corpo (resumo)", data: { title: "Onde você quer ser free?", subtitle: "Toque numa área e veja onde ela fica.", ctaLabel: "Explorar o mapa do corpo" } },
   { key: "avaliacao", label: "Chamada avaliação grátis", data: { title: "Sua liberdade começa com uma avaliação grátis.", text: "Sem custo e sem compromisso. Escolha a unidade e o horário em menos de um minuto.", ctaLabel: "Quero minha avaliação", image: "/img/avaliacao.png" } },
@@ -191,7 +193,7 @@ async function main() {
   }
 
   for (const [order, s] of HOME_SECTIONS.entries()) {
-    await db.homeSection.upsert({ where: { key: s.key }, create: { ...s, order, visible: s.key !== "depoimentos" }, update: {} });
+    await db.homeSection.upsert({ where: { key: s.key }, create: { ...s, order, visible: !["depoimentos", "mapa"].includes(s.key) }, update: {} });
   }
 
   if ((await db.prize.count()) === 0) {
