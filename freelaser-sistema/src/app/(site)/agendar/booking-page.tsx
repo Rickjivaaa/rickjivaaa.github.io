@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getUnits } from "@/lib/queries";
+import { getTexts } from "@/lib/settings";
 import { bookingOptions } from "@/lib/booking-options";
 import { PageHero } from "@/components/shared";
 import { BookingWizard } from "./wizard";
@@ -9,24 +10,24 @@ import { BookingWizard } from "./wizard";
 export type SP = { unidade?: string; credito?: string; remarcar?: string };
 export type Mode = "avaliacao" | "pacotes";
 
-const EVAL_SUB = "Sem custo e sem compromisso: você vem até a clínica e recebe um plano para o seu tipo de pele e pelo.";
-
 /**
  * Duas entradas separadas:
  * - /avaliacao: só a avaliação grátis (visita à clínica — não é pacote nem produto)
  * - /agendar: só as sessões dos pacotes pagos (e remarcações)
  */
 export async function BookingPage({ sp, mode }: { sp: SP; mode: Mode }) {
-  const user = await getCurrentUser();
+  const [user, tx] = await Promise.all([getCurrentUser(), getTexts()]);
+  const EVAL_SUB = tx("agendar_evalSub");
+  const image = tx("agendar_image") || undefined;
   const path = mode === "avaliacao" ? "/avaliacao" : "/agendar";
-  const title = mode === "avaliacao" ? "Avaliação grátis" : "Agendar sessões";
+  const title = mode === "avaliacao" ? tx("agendar_evalTitle") : tx("agendar_packTitle");
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
   const next = encodeURIComponent(`${path}${qs ? `?${qs}` : ""}`);
 
   if (!user) {
     return (
       <>
-        <PageHero kicker="Agendamento" title={title} sub={mode === "avaliacao" ? EVAL_SUB : undefined} />
+        <PageHero kicker={tx("agendar_kicker")} title={title} sub={mode === "avaliacao" ? EVAL_SUB : undefined} image={image} />
         <section className="mx-auto max-w-2xl px-4 pb-28 sm:px-6">
           <div className="card p-8 text-center">
             <Lock className="mx-auto size-10 text-brand" />
@@ -51,9 +52,10 @@ export async function BookingPage({ sp, mode }: { sp: SP; mode: Mode }) {
   return (
     <>
       <PageHero
-        kicker="Agendamento"
+        kicker={tx("agendar_kicker")}
+        image={image}
         title={reschedule ? "Remarcar" : title}
-        sub={reschedule ? "Escolha o novo dia e horário. O agendamento anterior é cancelado automaticamente." : mode === "avaliacao" ? EVAL_SUB : "Escolha o pacote, a unidade e o melhor horário."}
+        sub={reschedule ? "Escolha o novo dia e horário. O agendamento anterior é cancelado automaticamente." : mode === "avaliacao" ? EVAL_SUB : tx("agendar_packSub")}
       />
       <section className="mx-auto max-w-5xl px-4 pb-28 sm:px-6">
         {mode === "pacotes" && !reschedule && canEval && (

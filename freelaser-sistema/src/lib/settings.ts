@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
+import { DEFAULT_PAGE_TEXTS, pageText } from "./page-texts";
 
 // Valores padrão — tudo pode ser alterado no painel admin (Configurações/Aparência).
 export const DEFAULT_SETTINGS = {
@@ -93,6 +94,8 @@ export const DEFAULT_SETTINGS = {
       { points: 1500, title: "Free de verdade", rewardCents: 6000 },
     ],
   },
+  // Textos e imagens das páginas internas, menu, rodapé e login (ver lib/page-texts.ts)
+  pages: DEFAULT_PAGE_TEXTS,
   legal: {
     privacy: "",
     terms: "",
@@ -117,4 +120,10 @@ export async function saveSettings<K extends SettingsKey>(key: K, value: Partial
   const cur = await db.setting.findUnique({ where: { key } });
   const merged = { ...((cur?.value as object) ?? {}), ...value } as Prisma.InputJsonObject;
   await db.setting.upsert({ where: { key }, create: { key, value: merged }, update: { value: merged } });
+}
+
+/** Atalho para as páginas: const t = await getTexts(); t("servicos_title") */
+export async function getTexts(): Promise<(key: string) => string> {
+  const s = await getSettings();
+  return (key: string) => pageText(s.pages, key);
 }

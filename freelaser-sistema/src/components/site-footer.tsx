@@ -1,12 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Settings } from "@/lib/settings";
+import { pageText } from "@/lib/page-texts";
 import { waLink } from "@/lib/format";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./social-icons";
 
 type UnitLite = { slug: string; name: string; address: string; city: string };
 
 export function SiteFooter({ s, units }: { s: Settings; units: UnitLite[] }) {
+  const t = (k: string) => pageText(s.pages, k);
   return (
     <footer className="relative overflow-hidden bg-brand pt-20 pb-28 text-white">
       <div className="blob -top-40 -right-40 size-[28rem] bg-accent/25" aria-hidden="true" />
@@ -31,7 +33,7 @@ export function SiteFooter({ s, units }: { s: Settings; units: UnitLite[] }) {
         </div>
 
         <div>
-          <h2 className="mb-4 text-xl text-accent">Unidades</h2>
+          <h2 className="mb-4 text-xl text-accent">{t("footer_unitsTitle")}</h2>
           <ul className="space-y-4 text-sm">
             {units.map((u) => (
               <li key={u.slug}>
@@ -47,15 +49,15 @@ export function SiteFooter({ s, units }: { s: Settings; units: UnitLite[] }) {
         </div>
 
         <div>
-          <h2 className="mb-4 text-xl text-accent">Navegue</h2>
+          <h2 className="mb-4 text-xl text-accent">{t("footer_navTitle")}</h2>
           <ul className="space-y-2 text-sm">
             {[
-              ["/servicos", "Serviços e áreas"],
-              ["/agendar", "Agendar"],
-              ["/loja", "Loja"],
-              ["/blog", "Blog"],
-              ["/contato", "Fale conosco"],
-              ["/conta", "Área do cliente"],
+              ["/servicos", t("footer_nav_servicos")],
+              ["/agendar", t("footer_nav_agendar")],
+              ["/loja", t("footer_nav_loja")],
+              ["/blog", t("footer_nav_blog")],
+              ["/contato", t("footer_nav_contato")],
+              ["/conta", t("footer_nav_conta")],
             ].map(([h, l]) => (
               <li key={h}>
                 <Link href={h} className="hover:text-accent">
@@ -67,19 +69,19 @@ export function SiteFooter({ s, units }: { s: Settings; units: UnitLite[] }) {
         </div>
 
         <div>
-          <h2 className="mb-4 text-xl text-accent">Atendimento</h2>
+          <h2 className="mb-4 text-xl text-accent">{t("footer_supportTitle")}</h2>
           <ul className="space-y-2 text-sm">
             <li>Agendamentos (WhatsApp): {s.contact.whatsappLabel}</li>
             <li>SAC: {s.contact.sac}</li>
             <li>E-mail: {s.contact.email}</li>
           </ul>
-          <h2 className="mt-8 mb-4 text-xl text-accent">Legal</h2>
+          <h2 className="mt-8 mb-4 text-xl text-accent">{t("footer_legalTitle")}</h2>
           <ul className="space-y-2 text-sm">
             {[
-              ["privacidade", "Política de privacidade"],
-              ["termos", "Termos de uso"],
-              ["trocas", "Trocas e devoluções"],
-              ["promocoes", "Regulamento de promoções"],
+              ["privacidade", t("footer_legal_privacidade")],
+              ["termos", t("footer_legal_termos")],
+              ["trocas", t("footer_legal_trocas")],
+              ["promocoes", t("footer_legal_promocoes")],
             ].map(([h, l]) => (
               <li key={h}>
                 <Link href={`/legal/${h}`} className="hover:text-accent">

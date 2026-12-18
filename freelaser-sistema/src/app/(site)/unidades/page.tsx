@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSettings } from "@/lib/settings";
+import { getSettings, getTexts } from "@/lib/settings";
 import { getUnits } from "@/lib/queries";
 import { PageHero, UnitCard } from "@/components/shared";
 
@@ -7,10 +7,10 @@ export const metadata: Metadata = { title: "Unidades", description: "Freelaser n
 export const revalidate = 60;
 
 export default async function UnidadesPage() {
-  const [units, s] = await Promise.all([getUnits(), getSettings()]);
+  const [units, s, tx] = await Promise.all([getUnits(), getSettings(), getTexts()]);
   return (
     <>
-      <PageHero kicker="Unidades" title="Perto de você" sub="Escolha a unidade mais prática, veja o horário e agende em segundos." />
+      <PageHero kicker={tx("unidades_kicker")} title={tx("unidades_title")} sub={tx("unidades_sub")} image={tx("unidades_image") || undefined} />
       <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {units.map((u, i) => (

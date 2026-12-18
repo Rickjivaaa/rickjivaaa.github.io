@@ -26,6 +26,8 @@ Branch com todo o trabalho: `claude/margem-studio-tunnel-8zx3e2`.
    - Admin › Serviços: as 4 fotos grandes dos destaques, nome e resumo.
    - Admin › Áreas: campo novo **Foto** (`BodyArea.image` no `schema.prisma`).
    - Manifesto e Como funciona: textos e imagens pelas seções correspondentes.
+   - **Outras páginas** (Admin › Páginas e textos › Outras páginas): selo, título, frase e imagem de fundo opcional do topo de Serviços, Unidades, Loja, Blog, Fale conosco e Agendamento; títulos internos da página Serviços; carrinho e checkout; selos das seções da home; nomes do menu; títulos e links do rodapé; textos das telas de login/cadastro. Ficam na configuração `pages` (lista e padrões em `src/lib/page-texts.ts`). Texto apagado volta ao padrão.
+   - O logo das telas de login agora usa o "logo do rodapé" de Aparência do site.
 7. Fotos padrão do túnel em `public/tunel/` (tiradas do freelaser.com.br).
 
 ## Rodar no seu computador
@@ -57,5 +59,4 @@ Se você já tinha um banco com dados: o `db:seed` cria as seções novas (Como 
 - Fotos em alta resolução dos 4 serviços (Masculina e Facial atuais têm ~530 px).
 - Revisar textos escritos pelo Claude: etapas do "Como funciona" e manifesto.
 - Itens `[PREENCHER]` do sistema (CNPJ, e-mail, condições de pagamento).
-- O logo da tela de login (`src/components/auth/auth-shell.tsx`) ainda é fixo no código.
 - Os testes (`npm test`) passam: 31 de 31. O lint não está configurado no projeto.

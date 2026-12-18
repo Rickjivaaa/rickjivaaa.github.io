@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSettings } from "@/lib/settings";
+import { getSettings, getTexts } from "@/lib/settings";
 import { getUnits } from "@/lib/queries";
 import { waLink } from "@/lib/format";
 import { PageHero } from "@/components/shared";
@@ -9,7 +9,7 @@ import { ContactForm } from "./contact-form";
 export const metadata: Metadata = { title: "Fale conosco" };
 
 export default async function ContatoPage() {
-  const [s, units] = await Promise.all([getSettings(), getUnits()]);
+  const [s, units, tx] = await Promise.all([getSettings(), getUnits(), getTexts()]);
   const channels = [
     { href: waLink(s.contact.whatsapp, s.contact.whatsappMessage), label: "WhatsApp", sub: s.contact.whatsappLabel, Icon: WhatsAppIcon, bg: "#25D366" },
     { href: s.contact.instagram, label: "Instagram", sub: s.contact.instagramHandle, Icon: InstagramIcon, bg: "#dc2743" },
@@ -17,7 +17,7 @@ export default async function ContatoPage() {
   ];
   return (
     <>
-      <PageHero kicker="Fale conosco" title="Bora conversar?" sub="Preencha e a conversa já abre no WhatsApp com a sua mensagem pronta." />
+      <PageHero kicker={tx("contato_kicker")} title={tx("contato_title")} sub={tx("contato_sub")} image={tx("contato_image") || undefined} />
       <section className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
         <div data-reveal>
           <ContactForm whatsapp={s.contact.whatsapp} units={units.map((u) => u.name)} />

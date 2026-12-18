@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getSettings } from "@/lib/settings";
+import { getSettings, getTexts } from "@/lib/settings";
 import { loadPostsAction } from "@/app/actions/blog";
 import { PageHero } from "@/components/shared";
 import { InstagramIcon } from "@/components/social-icons";
@@ -18,11 +18,12 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     getSettings(),
     db.post.findMany({ where: { status: { not: "DRAFT" }, publishAt: { lte: new Date() } }, select: { tags: true } }),
   ]);
+  const tx = await getTexts();
   const tags = [...new Set(tagRows.flatMap((r) => r.tags))].slice(0, 20);
 
   return (
     <>
-      <PageHero kicker="Blog" title="Free no feed" sub="Dicas, novidades e bastidores. Curta e comente com a sua conta." />
+      <PageHero kicker={tx("blog_kicker")} title={tx("blog_title")} sub={tx("blog_sub")} image={tx("blog_image") || undefined} />
       <section className="mx-auto max-w-7xl px-4 pb-28 sm:px-6">
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <Link href="/blog" className={`rounded-full px-4 py-2 text-sm font-bold ${!t ? "bg-brand text-white" : "bg-white"}`}>Tudo</Link>

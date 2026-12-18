@@ -6,16 +6,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Lock, Menu, ShoppingBag, User, X } from "lucide-react";
 
-const NAV = [
-  { href: "/servicos", label: "Serviços" },
-  { href: "/servicos#mapa-do-corpo", label: "Mapa do corpo" },
-  { href: "/unidades", label: "Unidades" },
-  { href: "/loja", label: "Loja", locked: true },
-  { href: "/blog", label: "Blog" },
-  { href: "/contato", label: "Fale conosco" },
+// Os nomes dos itens vêm do painel (Páginas e textos › Outras páginas › Menu do cabeçalho).
+const NAV_ITEMS = [
+  { href: "/servicos", key: "nav_servicos", label: "Serviços" },
+  { href: "/servicos#mapa-do-corpo", key: "nav_mapa", label: "Mapa do corpo" },
+  { href: "/unidades", key: "nav_unidades", label: "Unidades" },
+  { href: "/loja", key: "nav_loja", label: "Loja", locked: true },
+  { href: "/blog", key: "nav_blog", label: "Blog" },
+  { href: "/contato", key: "nav_contato", label: "Fale conosco" },
 ];
 
-export function SiteHeader({ logo, user, cartCount }: { logo: string; user: { name: string; role: string } | null; cartCount: number }) {
+export function SiteHeader({ logo, user, cartCount, labels = {} }: { logo: string; user: { name: string; role: string } | null; cartCount: number; labels?: Record<string, string> }) {
+  const NAV = NAV_ITEMS.map((n) => ({ ...n, label: labels[n.key] || n.label }));
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);

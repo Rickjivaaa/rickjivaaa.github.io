@@ -119,7 +119,29 @@ export function SectionTitle({ kicker, title, sub, center }: { kicker?: string; 
   );
 }
 
-export function PageHero({ kicker, title, sub }: { kicker?: string; title: string; sub?: string }) {
+export function PageHero({ kicker, title, sub, image }: { kicker?: string; title: string; sub?: string; image?: string }) {
+  // Com imagem (definida no painel): cartão arredondado abaixo do cabeçalho, texto branco sobre a foto.
+  if (image) {
+    return (
+      <section className="px-4 pt-24 pb-14 sm:px-6 sm:pt-28">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] px-6 pt-28 pb-12 text-white sm:px-12 sm:pt-40 sm:pb-16">
+          <Image src={image} alt="" fill priority sizes="(min-width:1280px) 1280px, 100vw" className="object-cover" unoptimized={image.startsWith("http")} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/10" aria-hidden="true" />
+          <div className="relative">
+            {kicker && <p className="mb-3 text-sm font-bold tracking-[.2em] text-accent uppercase">{kicker}</p>}
+            <h1 className="text-6xl sm:text-7xl md:text-8xl" data-reveal>
+              {title}
+            </h1>
+            {sub && (
+              <p className="mt-5 max-w-2xl text-lg text-white/85" data-reveal data-reveal-delay={100}>
+                {sub}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="relative overflow-hidden px-4 pt-36 pb-14 sm:px-6">
       <div className="blob -top-40 -right-32 size-[26rem] bg-accent/20" aria-hidden="true" />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { getTexts } from "@/lib/settings";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/forms";
 
@@ -12,8 +13,9 @@ export default async function CadastroPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const next = safe(sp.next);
   if (await getCurrentUser()) redirect(next);
+  const t = await getTexts();
   return (
-    <AuthShell title="Criar conta" sub="Leva menos de um minuto.">
+    <AuthShell title={t("cadastro_title")} sub={t("cadastro_sub")}>
       <RegisterForm next={next} referral={sp.indicacao?.slice(0, 20)} />
     </AuthShell>
   );

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowRight, Users, Wallet, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
+import { pageText } from "@/lib/page-texts";
 import { getHomeSections, getUnits } from "@/lib/queries";
 import { waLink } from "@/lib/format";
 import { FaqList, PostCard, SectionTitle, UnitCard } from "@/components/shared";
@@ -136,7 +137,7 @@ export default async function Home() {
       case "servicos":
         return (
           <section key={key} className="mx-auto max-w-7xl px-4 py-24 sm:px-6 md:py-32">
-            <SectionTitle kicker="Serviços" title={str(d, "title")} sub={str(d, "subtitle")} />
+            <SectionTitle kicker={pageText(s.pages, "home_servicosKicker")} title={str(d, "title")} sub={str(d, "subtitle")} />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((sv, i) => (
                 <Link
@@ -199,7 +200,7 @@ export default async function Home() {
         return (
           <section key={key} className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-24 sm:px-6 md:grid-cols-2 md:py-32">
             <div>
-              <SectionTitle kicker="Mapa do corpo" title={str(d, "title")} sub={str(d, "subtitle")} />
+              <SectionTitle kicker={pageText(s.pages, "home_mapaKicker")} title={str(d, "title")} sub={str(d, "subtitle")} />
               <Link href="/servicos#mapa-do-corpo" className="btn btn-brand text-lg" data-reveal>
                 {str(d, "ctaLabel")} <ArrowRight className="size-5" />
               </Link>
@@ -251,7 +252,7 @@ export default async function Home() {
       case "unidades":
         return (
           <section key={key} className="mx-auto max-w-7xl px-4 py-24 sm:px-6 md:py-32">
-            <SectionTitle kicker="Unidades" title={str(d, "title")} />
+            <SectionTitle kicker={pageText(s.pages, "home_unidadesKicker")} title={str(d, "title")} />
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {units.map((u, i) => (
                 <UnitCard key={u.id} u={u} whatsapp={s.contact.whatsapp} delay={i * 100} />
@@ -265,7 +266,7 @@ export default async function Home() {
         return (
           <section key={key} className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionTitle kicker="Blog" title={str(d, "title")} />
+              <SectionTitle kicker={pageText(s.pages, "home_blogKicker")} title={str(d, "title")} />
               <Link href="/blog" className="btn btn-ghost mb-10 text-brand">
                 Ver tudo <ArrowRight className="size-4" />
               </Link>
