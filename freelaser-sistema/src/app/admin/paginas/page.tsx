@@ -15,6 +15,14 @@ export default async function PaginasPage() {
     <>
       <PageTitle title="Páginas e textos" help="Arraste as seções da página inicial para mudar a ordem, desmarque para esconder e clique no lápis para editar textos e imagens." />
 
+      <Link href="/admin/paginas/outras" className="card mb-10 flex flex-wrap items-center justify-between gap-3 border-2 border-dashed border-brand/30 p-6 transition hover:-translate-y-0.5">
+        <span>
+          <span className="block text-xl font-bold text-brand">Outras páginas, menu, rodapé e login</span>
+          <span className="text-sm text-muted">Títulos, frases e imagem do topo de Serviços, Unidades, Loja, Blog, Fale conosco e Agendamento; nomes do menu; rodapé; telas de login e cadastro.</span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-bold text-brand"><Pencil className="size-4" /> Editar</span>
+      </Link>
+
       <h2 className="mb-3 text-3xl">Página inicial</h2>
       <AdminForm action={saveSectionOrder} submit="Salvar ordem e visibilidade">
         <SortableList

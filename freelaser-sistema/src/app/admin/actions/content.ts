@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { adminRun, AdminError, fd } from "@/lib/admin";
 import { saveSettings } from "@/lib/settings";
+import { PAGE_TEXT_GROUPS } from "@/lib/page-texts";
 import type { FormState } from "@/lib/validation";
 import type { Prisma } from "@prisma/client";
 
@@ -61,6 +62,23 @@ export async function saveLegal(_: FormState, form: FormData) {
   return adminRun("editar", "textos legais", async () => {
     await saveSettings("legal", { privacy: f.s("privacy"), terms: f.s("terms"), returns: f.s("returns"), promo: f.s("promo") });
   });
+}
+
+// ---- Outras páginas (textos e imagens de páginas internas, menu, rodapé, login) ----
+export async function savePageTexts(groupId: string, _: FormState, form: FormData) {
+  const f = fd(form);
+  return adminRun("editar", "textos das páginas", async () => {
+    const group = PAGE_TEXT_GROUPS.find((g) => g.id === groupId);
+    if (!group) throw new AdminError("Grupo de textos desconhecido.");
+    const data: Record<string, string> = {};
+    for (const field of group.fields) {
+      const v = f.s(field.key).slice(0, 2000);
+      if (field.key.endsWith("_image") && v && !(v.startsWith("/") && !v.startsWith("//")) && !v.startsWith("https://")) throw new AdminError("Imagem inválida: envie o arquivo pelo botão.");
+      data[field.key] = v;
+    }
+    await saveSettings("pages", data);
+    return { data };
+  }, "Textos salvos!");
 }
 
 // ---- Home ----

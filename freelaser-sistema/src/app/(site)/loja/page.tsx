@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Search } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { getTexts } from "@/lib/settings";
 import { requireUser } from "@/lib/auth";
 import { effectivePrice } from "@/lib/shop";
 import { brl } from "@/lib/format";
@@ -19,6 +20,7 @@ export default async function LojaPage({ searchParams }: { searchParams: Promise
   await requireUser(`/loja`); // catálogo só para clientes logados (verificado no servidor)
 
   // sem aba "Tudo": sempre uma categoria ativa, padrão = Pacotes de sessões
+  const tx = await getTexts();
   const cats = await db.category.findMany({ orderBy: { order: "asc" } });
   const active = cats.find((c) => c.slug === sp.cat) ?? cats.find((c) => c.slug === "pacotes") ?? cats[0];
   const where: Prisma.ProductWhereInput = { active: true, categoryId: active?.id };
@@ -35,7 +37,7 @@ export default async function LojaPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHero kicker="Loja exclusiva" title="Free também em casa" sub="Cuidados pós-laser, pacotes de sessões com créditos na sua conta e vales-presente." />
+      <PageHero kicker={tx("loja_kicker")} title={tx("loja_title")} sub={tx("loja_sub")} image={tx("loja_image") || undefined} />
       <section className="mx-auto max-w-7xl px-4 pb-28 sm:px-6">
         <form className="mb-6 flex flex-wrap gap-3" role="search">
           <label className="relative min-w-60 flex-1">

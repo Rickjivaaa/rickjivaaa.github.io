@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
+import { getTexts } from "@/lib/settings";
 import { BodyMap, type MapArea } from "@/components/body-map/body-map";
 import { FaqList, PageHero, SectionTitle } from "@/components/shared";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Serviços e áreas", description: "D
 export const revalidate = 60;
 
 export default async function ServicosPage() {
+  const tx = await getTexts();
   const [services, areas, faqs] = await Promise.all([
     db.service.findMany({ where: { active: true }, orderBy: { order: "asc" } }),
     db.bodyArea.findMany({ where: { active: true }, orderBy: { order: "asc" } }),
@@ -33,15 +35,15 @@ export default async function ServicosPage() {
 
   return (
     <>
-      <PageHero kicker="Serviços" title="Liberdade do rosto aos pés" sub="Somos especialistas em tratamentos a laser, com as tecnologias mais eficazes do mercado para todos os tipos de pele e pelo." />
+      <PageHero kicker={tx("servicos_kicker")} title={tx("servicos_title")} sub={tx("servicos_sub")} image={tx("servicos_image") || undefined} />
 
       <section id="mapa-do-corpo" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-24 sm:px-6">
-        <SectionTitle kicker="Mapa do corpo" title="Onde fica cada área?" sub="Escolha mulher ou homem, toque no nome da área e veja ela destacada no corpo." />
+        <SectionTitle kicker={tx("servicos_mapKicker")} title={tx("servicos_mapTitle")} sub={tx("servicos_mapSub")} />
         <BodyMap areas={mapAreas} />
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <SectionTitle kicker="Tratamentos" title="Nossos serviços" />
+        <SectionTitle kicker={tx("servicos_listKicker")} title={tx("servicos_listTitle")} />
         <div className="space-y-24">
           {services.map((s, i) => (
             <article key={s.slug} id={s.slug} className={`grid scroll-mt-28 items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>div:first-child]:order-last" : ""}`}>
@@ -49,11 +51,11 @@ export default async function ServicosPage() {
                 {s.image && <Image src={s.image} alt={s.name} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />}
               </div>
               <div data-reveal data-reveal-delay={120}>
-                {s.isFreeEvaluation && <span className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold">Sem custo e sem compromisso</span>}
+                {s.isFreeEvaluation && <span className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-bold">{tx("servicos_evalBadge")}</span>}
                 <h2 className="text-5xl text-brand sm:text-6xl">{s.name}</h2>
                 <p className="mt-5 text-lg">{s.description}</p>
                 <Link href={s.isFreeEvaluation ? "/avaliacao" : `/loja?cat=${s.usesBodyAreas ? "pacotes" : "estetica"}`} className="btn btn-accent mt-8">
-                  {s.isFreeEvaluation ? "Agendar avaliação grátis" : "Ver pacotes"} <ArrowRight className="size-4" />
+                  {s.isFreeEvaluation ? tx("servicos_evalCta") : tx("servicos_packCta")} <ArrowRight className="size-4" />
                 </Link>
               </div>
             </article>
@@ -62,7 +64,7 @@ export default async function ServicosPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-4 py-24 sm:px-6">
-        <SectionTitle title="Dúvidas frequentes" center />
+        <SectionTitle title={tx("servicos_faqTitle")} center />
         <FaqList items={faqs} />
       </section>
     </>
